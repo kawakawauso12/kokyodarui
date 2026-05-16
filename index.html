@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>社会クイズゲーム</title>
+
+<style>
+
+body{
+    font-family:sans-serif;
+    background:#eef6ff;
+    margin:0;
+    padding:20px;
+    text-align:center;
+}
+
+.screen{
+    display:none;
+}
+
+.active{
+    display:block;
+}
+
+.box{
+    max-width:850px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 0 10px rgba(0,0,0,0.15);
+}
+
+button{
+    width:100%;
+    margin:10px 0;
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.menuBtn{
+    background:#d9ebff;
+}
+
+.choice{
+    background:#e8f2ff;
+}
+
+#nextBtn{
+    background:#4CAF50;
+    color:white;
+}
+
+.backBtn{
+    background:#ffb347;
+}
+
+.term{
+    text-align:left;
+    background:#f5fbff;
+    border:2px solid #d7e8ff;
+    border-radius:10px;
+    padding:12px;
+    margin:10px 0;
+}
+
+.termTitle{
+    font-size:22px;
+    font-weight:bold;
+    color:#2265a8;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- メニュー -->
+
+<div id="menu" class="screen active">
+
+<div class="box">
+
+<h1>📘 社会クイズゲーム</h1>
+
+<button class="menuBtn" onclick="startQuiz('youth')">
+👦 青年期①
+</button>
+
+<button class="menuBtn" onclick="startQuiz('identity')">
+🧠 青年期②
+</button>
+
+<button class="menuBtn" onclick="startQuiz('earth')">
+🌍 地球環境
+</button>
+
+<button class="menuBtn" onclick="startQuiz('energy')">
+⚡ 資源・エネルギー
+</button>
+
+<button class="menuBtn" onclick="openStudy()">
+📖 用語資料
+</button>
+
+</div>
+
+</div>
+
+<!-- クイズ画面 -->
+
+<div id="quizScreen" class="screen">
+
+<div class="box">
+
+<h2 id="question"></h2>
+
+<div id="choices"></div>
+
+<button id="nextBtn" style="display:none;">
+次の問題へ
+</button>
+
+<h3 id="score"></h3>
+
+<button class="backBtn" onclick="goMenu()">
+⬅ メニューへ
+</button>
+
+</div>
+
+</div>
+
+<!-- 資料 -->
+
+<div id="studyScreen" class="screen">
+
+<div class="box">
+
+<h1>📖 用語資料</h1>
+
+<div id="studyArea"></div>
+
+<button class="backBtn" onclick="goMenu()">
+⬅ メニューへ
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+/* =========================
+   用語資料
+========================= */
+
+const studyTerms = [
+
+{
+word:"アイデンティティ",
+desc:"自分がどんな人間なのかという自覚。"
+},
+
+{
+word:"モラトリアム",
+desc:"青年期の猶予期間。"
+},
+
+{
+word:"防衛機制",
+desc:"心を守ろうとする無意識の働き。"
+},
+
+{
+word:"ダイバーシティ",
+desc:"多様性を認め合う考え方。"
+},
+
+{
+word:"地球温暖化",
+desc:"温室効果ガスによって地球の気温が上昇すること。"
+},
+
+{
+word:"再生可能エネルギー",
+desc:"自然の力を利用した繰り返し使えるエネルギー。"
+},
+
+{
+word:"SDGs",
+desc:"持続可能な開発目標。"
+}
+
+];
+
+/* =========================
+   クイズ
+========================= */
+
+const quizData = {
+
+youth:[
+
+{
+q:"青年期とはどんな時期？",
+choices:[
+"心や体の変化と向き合う時期",
+"老年期",
+"幼児期",
+"完全な大人の時期"
+],
+a:"心や体の変化と向き合う時期"
+},
+
+{
+q:"第二次性徴が見られる時期は？",
+choices:[
+"思春期",
+"老年期",
+"成人期",
+"幼児期"
+],
+a:"思春期"
+},
+
+{
+q:"日本の伝統社会で大人になる準備として行われたものは？",
+choices:[
+"通過儀礼",
+"合理化",
+"適応",
+"防衛機制"
+],
+a:"通過儀礼"
+},
+
+{
+q:"社会のルールやマナーを学ぶことを？",
+choices:[
+"社会化",
+"逃避",
+"退行",
+"代償"
+],
+a:"社会化"
+},
+
+{
+q:"青年を『境界人』と呼んだ人物は？",
+choices:[
+"レヴィン",
+"フロイト",
+"マズロー",
+"エリクソン"
+],
+a:"レヴィン"
+},
+
+{
+q:"精神的に親から離れることを？",
+choices:[
+"心理的離乳",
+"モラトリアム",
+"適応",
+"合理化"
+],
+a:"心理的離乳"
+},
+
+{
+q:"青年が大人に反抗する時期を？",
+choices:[
+"第二反抗期",
+"成人期",
+"第一次性徴",
+"老年期"
+],
+a:"第二反抗期"
+},
+
+{
+q:"青年期は何の準備期間？",
+choices:[
+"大人になるため",
+"老後のため",
+"就職のため",
+"結婚のため"
+],
+a:"大人になるため"
+},
+
+{
+q:"青年独自の文化を？",
+choices:[
+"若者文化",
+"高齢文化",
+"伝統文化",
+"主流文化"
+],
+a:"若者文化"
+},
+
+{
+q:"人生の段階ごとの課題を？",
+choices:[
+"発達課題",
+"葛藤",
+"適応",
+"欲求"
+],
+a:"発達課題"
+}
+
+],
+
+identity:[
+
+{
+q:"『自我同一性』とも呼ばれるものは？",
+choices:[
+"アイデンティティ",
+"適応",
+"逃避",
+"葛藤"
+],
+a:"アイデンティティ"
+},
+
+{
+q:"自分がどんな人間かわからない状態は？",
+choices:[
+"同一性拡散",
+"代償",
+"昇華",
+"退行"
+],
+a:"同一性拡散"
+},
+
+{
+q:"青年期の猶予期間を？",
+choices:[
+"モラトリアム",
+"合理化",
+"適応",
+"逃避"
+],
+a:"モラトリアム"
+},
+
+{
+q:"欲求不満を何という？",
+choices:[
+"フラストレーション",
+"防衛機制",
+"適応",
+"個性"
+],
+a:"フラストレーション"
+},
+
+{
+q:"防衛機制を提唱した人物は？",
+choices:[
+"フロイト",
+"マズロー",
+"レヴィン",
+"エリクソン"
+],
+a:"フロイト"
+},
+
+{
+q:"欲求を押し込める防衛機制は？",
+choices:[
+"抑圧",
+"合理化",
+"逃避",
+"昇華"
+],
+a:"抑圧"
+},
+
+{
+q:"理由をつけて納得する防衛機制は？",
+choices:[
+"合理化",
+"投射",
+"退行",
+"逃避"
+],
+a:"合理化"
+},
+
+{
+q:"問題から逃げる防衛機制は？",
+choices:[
+"逃避",
+"退行",
+"代償",
+"適応"
+],
+a:"逃避"
+},
+
+{
+q:"欲求階層説を唱えた人物は？",
+choices:[
+"マズロー",
+"フロイト",
+"レヴィン",
+"ルソー"
+],
+a:"マズロー"
+},
+
+{
+q:"多様性を意味する言葉は？",
+choices:[
+"ダイバーシティ",
+"キャリア",
+"個性",
+"適応"
+],
+a:"ダイバーシティ"
+}
+
+],
+
+earth:[
+
+{
+q:"地球温暖化の原因となるガスは？",
+choices:[
+"温室効果ガス",
+"酸素",
+"窒素",
+"水素"
+],
+a:"温室効果ガス"
+},
+
+{
+q:"海面上昇の危険がある島国は？",
+choices:[
+"ツバル",
+"日本",
+"中国",
+"カナダ"
+],
+a:"ツバル"
+},
+
+{
+q:"地球温暖化で増えるものは？",
+choices:[
+"異常気象",
+"寒波",
+"地震",
+"火山噴火"
+],
+a:"異常気象"
+},
+
+{
+q:"森林は何を吸収する？",
+choices:[
+"二酸化炭素",
+"酸素",
+"窒素",
+"水素"
+],
+a:"二酸化炭素"
+},
+
+{
+q:"減少が問題となる森林は？",
+choices:[
+"熱帯雨林",
+"雑木林",
+"竹林",
+"防風林"
+],
+a:"熱帯雨林"
+},
+
+{
+q:"海洋ごみ問題で注目されるものは？",
+choices:[
+"プラスチックごみ",
+"紙ごみ",
+"木材ごみ",
+"金属ごみ"
+],
+a:"プラスチックごみ"
+},
+
+{
+q:"5mm以下のプラスチックを？",
+choices:[
+"マイクロプラスチック",
+"海洋プラ",
+"小型プラ",
+"ミニプラ"
+],
+a:"マイクロプラスチック"
+},
+
+{
+q:"有害な紫外線を吸収するものは？",
+choices:[
+"オゾン層",
+"海流",
+"対流圏",
+"気圧"
+],
+a:"オゾン層"
+},
+
+{
+q:"オゾン層破壊の原因物質は？",
+choices:[
+"フロン",
+"酸素",
+"窒素",
+"メタン"
+],
+a:"フロン"
+},
+
+{
+q:"『沈黙の春』を書いた人物は？",
+choices:[
+"レイチェル・カーソン",
+"ルソー",
+"マズロー",
+"エリクソン"
+],
+a:"レイチェル・カーソン"
+}
+
+],
+
+energy:[
+
+{
+q:"石油が主要エネルギーになった現象を？",
+choices:[
+"エネルギー革命",
+"情報革命",
+"産業革命",
+"技術革命"
+],
+a:"エネルギー革命"
+},
+
+{
+q:"1970年代の石油供給減少による混乱は？",
+choices:[
+"石油危機",
+"世界恐慌",
+"金融危機",
+"冷戦"
+],
+a:"石油危機"
+},
+
+{
+q:"エネルギーを節約することを？",
+choices:[
+"省エネルギー",
+"大量消費",
+"大量生産",
+"高度成長"
+],
+a:"省エネルギー"
+},
+
+{
+q:"自然の力を利用するエネルギーは？",
+choices:[
+"再生可能エネルギー",
+"火力発電",
+"原子力",
+"化石燃料"
+],
+a:"再生可能エネルギー"
+},
+
+{
+q:"炭素税とも呼ばれるものは？",
+choices:[
+"環境税",
+"所得税",
+"住民税",
+"消費税"
+],
+a:"環境税"
+},
+
+{
+q:"ごみを減らすことを？",
+choices:[
+"Reduce",
+"Reuse",
+"Recycle",
+"Repair"
+],
+a:"Reduce"
+},
+
+{
+q:"再利用することを？",
+choices:[
+"Reuse",
+"Reduce",
+"Recycle",
+"Repair"
+],
+a:"Reuse"
+},
+
+{
+q:"資源として再利用することを？",
+choices:[
+"Recycle",
+"Reduce",
+"Reuse",
+"Repair"
+],
+a:"Recycle"
+},
+
+{
+q:"環境に配慮した商品を買う消費者は？",
+choices:[
+"グリーン・コンシューマー",
+"エコ戦士",
+"リサイクラー",
+"省エネ人間"
+],
+a:"グリーン・コンシューマー"
+},
+
+{
+q:"2015年採択の持続可能な開発目標は？",
+choices:[
+"SDGs",
+"3R",
+"COP",
+"ODA"
+],
+a:"SDGs"
+}
+
+]
+
+};
+
+/* =========================
+   ゲーム処理
+========================= */
+
+let currentQuiz = [];
+let current = 0;
+let score = 0;
+
+function showScreen(id){
+
+document.querySelectorAll(".screen").forEach(screen=>{
+
+screen.classList.remove("active");
+
+});
+
+document.getElementById(id).classList.add("active");
+
+}
+
+function goMenu(){
+
+showScreen("menu");
+
+}
+
+function shuffle(array){
+
+for(let i=array.length-1;i>0;i--){
+
+const j=Math.floor(Math.random()*(i+1));
+
+[array[i],array[j]]=[array[j],array[i]];
+
+}
+
+}
+
+function startQuiz(type){
+
+showScreen("quizScreen");
+
+currentQuiz = [...quizData[type]];
+
+shuffle(currentQuiz);
+
+current = 0;
+score = 0;
+
+showQuestion();
+
+}
+
+function showQuestion(){
+
+document.getElementById("nextBtn").style.display="none";
+
+if(current >= currentQuiz.length){
+
+document.getElementById("question").innerHTML="🎉 終了！";
+
+document.getElementById("choices").innerHTML="";
+
+document.getElementById("score").innerHTML=
+"スコア："+score+" / "+currentQuiz.length;
+
+return;
+
+}
+
+const q = currentQuiz[current];
+
+document.getElementById("question").innerHTML=
+"Q"+(current+1)+" "+q.q;
+
+const choicesDiv = document.getElementById("choices");
+
+choicesDiv.innerHTML="";
+
+let shuffledChoices = [...q.choices];
+
+shuffle(shuffledChoices);
+
+shuffledChoices.forEach(choice=>{
+
+const btn = document.createElement("button");
+
+btn.className="choice";
+
+btn.innerText=choice;
+
+btn.onclick=()=>{
+
+document.querySelectorAll(".choice").forEach(b=>{
+
+b.disabled=true;
+
+});
+
+if(choice===q.a){
+
+btn.style.background="#7cff92";
+
+score++;
+
+}else{
+
+btn.style.background="#ff9b9b";
+
+document.querySelectorAll(".choice").forEach(b=>{
+
+if(b.innerText===q.a){
+
+b.style.background="#7cff92";
+
+}
+
+});
+
+}
+
+document.getElementById("nextBtn").style.display="block";
+
+};
+
+choicesDiv.appendChild(btn);
+
+});
+
+document.getElementById("score").innerHTML=
+"現在のスコア："+score;
+
+}
+
+document.getElementById("nextBtn").onclick=()=>{
+
+current++;
+
+showQuestion();
+
+};
+
+function openStudy(){
+
+showScreen("studyScreen");
+
+const area = document.getElementById("studyArea");
+
+area.innerHTML="";
+
+studyTerms.forEach(term=>{
+
+area.innerHTML += `
+
+<div class="term">
+<div class="termTitle">${term.word}</div>
+<div>${term.desc}</div>
+</div>
+
+`;
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
